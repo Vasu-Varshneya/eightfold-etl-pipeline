@@ -1,0 +1,63 @@
+// core/projector.js
+
+/**
+ * Safely fetches a nested value from an object using a string path (e.g., "emails[0]")
+ */
+function getValueFromPath(obj, path) {
+    if (!path) return undefined;
+    // Converts "emails[0]" to ["emails", "0"] for traversal
+    const keys = path.replace(/\[(\w+)\]/g, '.$1').split('.');
+    return keys.reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : undefined), obj);
+}
+
+/**
+ * Applies the runtime configuration to the canonical internal profile
+ */
+function applyConfig(internalProfile, config) {
+    const finalOutput = {};
+    const provenanceRecord = [];
+
+    for (const fieldDef of config.fields) {
+        const targetPath = fieldDef.path;
+        // If 'from' is provided, use it. Otherwise, assume the internal key matches 'path'.
+        const sourcePath = fieldDef.from || fieldDef.path; 
+        
+        let rawValue = getValueFromPath(internalProfile, sourcePath);
+
+        // Handle Missing Values
+        if (rawValue === undefined || rawValue === null) {
+            if (config.on_missing === "error" && fieldDef.required) {
+                throw new Error(`Required field missing: ${targetPath}`);
+            } else if (config.on_missing === "omit") {
+                continue; // Skip adding to finalOutput
+            } else {
+                rawValue = null; // Default to null
+            }
+        }
+
+        // Apply Normalization if requested
+        if (rawValue && fieldDef.normalize === "E164") {
+            // In a real app, import a dedicated normalizer function here
+            rawValue = rawValue.replace(/[^\d+]/g, ''); 
+        }
+
+        finalOutput[targetPath] = rawValue;
+
+        // Track Provenance (if enabled in config)
+        if (config.include_confidence && internalProfile._metadata && internalProfile._metadata[sourcePath]) {
+            provenanceRecord.push({
+                field: targetPath,
+                source: internalProfile._metadata[sourcePath].source,
+                confidence: internalProfile._metadata[sourcePath].confidence
+            });
+        }
+    }
+
+    if (config.include_confidence) {
+        finalOutput.provenance = provenanceRecord;
+    }
+
+    return finalOutput;
+}
+
+module.exports = { applyConfig };
