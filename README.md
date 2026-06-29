@@ -1,5 +1,4 @@
 # Multi-Source Candidate Data Transformer
-**Eightfold Engineering Intern (Jul-Dec 2026) - Stage 2 Assignment**
 
 A configurable ETL pipeline built in Node.js that ingests, canonicalizes, and merges candidate profiles from structured (CSV) and unstructured (JSON) sources into a single trustworthy profile.
 
@@ -11,7 +10,7 @@ A configurable ETL pipeline built in Node.js that ingests, canonicalizes, and me
 1. Clone this repository and navigate to the root directory.
 2. Run the pipeline by passing the CSV, JSON, and runtime configuration files as arguments:
 
-\`\`\`bash
+\`\`\`
 node index.js sample_data/recruiter.csv sample_data/github.json sample_data/runtime_config.json
 \`\`\`
 
