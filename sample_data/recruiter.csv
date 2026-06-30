@@ -1,2 +1,2 @@
-primary_email, phone, years_experience
-jane.d@gmail.com, 555-0199, 4
+name,primary_email,phone,years_experience,skills,education
+Linus,linus@gmail.com,555-0199,25,"C,C++,Git,Linux,Kernel Development",B.Tech

@@ -38,14 +38,24 @@ function mergeProfiles(sources) {
             };
         }
     }
-
-    // Helper to deduplicate and merge arrays (like emails)
+    // Helper to deduplicate and merge arrays (like emails, skills)
     function mergeArray(canonicalKey, value, sourceName) {
         if (!value) return;
 
         // Ensure we are working with an array of items
         const items = Array.isArray(value) ? value : [value];
         const newConfidence = SOURCE_CONFIDENCE[sourceName] || 0.1;
+
+        // NEW: Track provenance for the entire array itself
+        // If this source is higher or equal confidence, tag the top-level array
+        const currentConfidence = internalProfile._metadata[canonicalKey]?.confidence || 0;
+        if (newConfidence >= currentConfidence) {
+            internalProfile._metadata[canonicalKey] = {
+                source: sourceName,
+                confidence: newConfidence,
+                method: "array_append_dedupe"
+            };
+        }
 
         items.forEach(item => {
             const cleanItem = item.trim().toLowerCase();

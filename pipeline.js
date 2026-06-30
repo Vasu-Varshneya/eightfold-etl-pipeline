@@ -1,22 +1,20 @@
 // pipeline.js
-const { extractJson, extractRecruiterCSV } = require('./extractors');
+const { extractGitHubAPI, extractRecruiterCSV } = require('./extractors');
 const { mergeProfiles } = require('./core/merger');
 const { applyConfig } = require('./core/projector');
 
-function runPipeline(csvPath, jsonPath, config) {
+async function runPipeline(csvPath, githubUrl, config) {
     // 1. EXTRACT
-    const csvData = extractRecruiterCSV(csvPath);
-    const jsonData = extractJson(jsonPath,'github_api');
+    const csvData = extractRecruiterCSV(csvPath); // Still synchronous (reads local drive)
+    const githubData = await extractGitHubAPI(githubUrl); // ASYNC: Waits for the internet
     
-    // Filter out any nulls if a file was missing or garbage
-    const rawSources = [csvData, jsonData].filter(Boolean); 
+    // Filter out any nulls if a file was missing or the network crashed
+    const rawSources = [csvData, githubData].filter(Boolean); 
 
     // 2. MERGE
-    // Combine the sources and calculate confidence scores
     const internalProfile = mergeProfiles(rawSources);
 
     // 3. PROJECT TO OUTPUT
-    // Apply the runtime configuration rules (The "Twist")
     const finalJSON = applyConfig(internalProfile, config);
 
     return finalJSON;
