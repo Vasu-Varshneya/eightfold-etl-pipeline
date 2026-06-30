@@ -20,8 +20,8 @@ function applyConfig(internalProfile, config) {
     for (const fieldDef of config.fields) {
         const targetPath = fieldDef.path;
         // If 'from' is provided, use it. Otherwise, assume the internal key matches 'path'.
-        const sourcePath = fieldDef.from || fieldDef.path; 
-        
+        const sourcePath = fieldDef.from || fieldDef.path;
+
         let rawValue = getValueFromPath(internalProfile, sourcePath);
 
         // Handle Missing Values
@@ -35,26 +35,45 @@ function applyConfig(internalProfile, config) {
             }
         }
 
+
         // Apply Normalization if requested
         if (rawValue && fieldDef.normalize === "E164") {
-            // In a real app, import a dedicated normalizer function here
-            rawValue = rawValue.replace(/[^\d+]/g, ''); 
+            if (Array.isArray(rawValue)) {
+                // If it's an array, loop through and clean each phone number
+                rawValue = rawValue.map(item => typeof item === 'string' ? item.replace(/[^\d+]/g, '') : item);
+            } else if (typeof rawValue === 'string') {
+                // If it's a single string, just clean the string
+                rawValue = rawValue.replace(/[^\d+]/g, '');
+            }
         }
 
         finalOutput[targetPath] = rawValue;
 
+
         // Track Provenance (if enabled in config)
-        if (config.include_confidence && internalProfile._metadata && internalProfile._metadata[sourcePath]) {
+        if (config.include_provenance && internalProfile._metadata && internalProfile._metadata[sourcePath]) {
             provenanceRecord.push({
                 field: targetPath,
                 source: internalProfile._metadata[sourcePath].source,
-                confidence: internalProfile._metadata[sourcePath].confidence
+                method: internalProfile._metadata[sourcePath].method // Updated to match schema!
             });
         }
     }
 
-    if (config.include_confidence) {
+    // 1. Attach provenance if toggled ON
+    if (config.include_provenance) {
         finalOutput.provenance = provenanceRecord;
+    }
+
+    // 2. Strip confidence if toggled OFF
+    if (config.include_confidence === false) {
+        delete finalOutput.overall_confidence;
+
+        // If skills exist, strip the confidence out of them too
+        if (finalOutput.skills && Array.isArray(finalOutput.skills)) {
+            // Basic implementation: if skills were objects, you'd map them here to remove confidence.
+            // Since we implemented skills as simple strings earlier, this just protects the logic.
+        }
     }
 
     return finalOutput;

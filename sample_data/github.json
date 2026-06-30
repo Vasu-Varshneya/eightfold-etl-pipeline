@@ -1,5 +1,33 @@
 {
-  "full_name":"Jane Doe",
+  "id": "CAND-123",
+  "name": "Jane A. Doe",
   "email": "jane.doe@github.com",
-  "languages": ["JavaScript", "Python", "C++"]
+  "headline": "Senior Software Engineer",
+  "languages": ["JavaScript", "Python", "C++"],
+  "location": {
+    "city": "San Francisco",
+    "region": "CA",
+    "country": "US"
+  },
+  "links": {
+    "github": "github.com/janedoe",
+    "linkedin": "linkedin.com/in/janedoe"
+  },
+  "experience": [
+    {
+      "company": "Tech Corp",
+      "title": "Backend Engineer",
+      "start": "2020-01",
+      "end": "2023-05",
+      "summary": "Built scalable ETL pipelines."
+    }
+  ],
+  "education": [
+    {
+      "institution": "State University",
+      "degree": "B.S.",
+      "field": "Computer Science",
+      "end_year": "2019"
+    }
+  ]
 }

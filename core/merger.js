@@ -42,7 +42,7 @@ function mergeProfiles(sources) {
     // Helper to deduplicate and merge arrays (like emails)
     function mergeArray(canonicalKey, value, sourceName) {
         if (!value) return;
-        
+
         // Ensure we are working with an array of items
         const items = Array.isArray(value) ? value : [value];
         const newConfidence = SOURCE_CONFIDENCE[sourceName] || 0.1;
@@ -51,7 +51,7 @@ function mergeProfiles(sources) {
             const cleanItem = item.trim().toLowerCase();
             if (!internalProfile[canonicalKey].includes(cleanItem)) {
                 internalProfile[canonicalKey].push(cleanItem);
-                
+
                 // Track provenance for the specific index in the array
                 const index = internalProfile[canonicalKey].length - 1;
                 internalProfile._metadata[`${canonicalKey}[${index}]`] = {
@@ -87,8 +87,31 @@ function mergeProfiles(sources) {
             skills = skills.split(',').map(s => s.trim());
         }
         mergeArray("skills", skills, source);
-    }
+        // Map Single-Value Fields
+        resolveField("candidate_id", record.id || record.candidate_id || "UNKNOWN", source);
+        resolveField("headline", record.headline || record.title || record.current_title, source);
 
+        // Map Years of Experience (Convert string to number)
+        const exp = record.years_experience || record.experience_years;
+        if (exp) resolveField("years_experience", Number(exp), source);
+
+        // Map Complex Objects
+        // For objects and arrays of objects, we rely on the highest-confidence source
+        // to provide the clean object structure (e.g., the ATS JSON).
+        if (record.location) resolveField("location", record.location, source);
+        if (record.links) resolveField("links", record.links, source);
+        if (record.experience) resolveField("experience", record.experience, source);
+        if (record.education) resolveField("education", record.education, source);
+
+        // Calculate a dummy overall_confidence (average of all collected confidences)
+        // This is a simple implementation to satisfy the schema requirement.
+
+    }
+    const allScores = Object.values(internalProfile._metadata).map(m => m.confidence);
+    if (allScores.length > 0) {
+        const avg = allScores.reduce((a, b) => a + b, 0) / allScores.length;
+        internalProfile.overall_confidence = parseFloat(avg.toFixed(2));
+    }
     return internalProfile;
 }
 
