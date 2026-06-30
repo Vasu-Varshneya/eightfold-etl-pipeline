@@ -45,10 +45,15 @@ function applyConfig(internalProfile, config) {
                 // If it's a single string, just clean the string
                 rawValue = rawValue.replace(/[^\d+]/g, '');
             }
+        } else if (rawValue && fieldDef.normalize === "canonical") {
+            // Canonical normalization for skills (lowercase and trim)
+            if (Array.isArray(rawValue)) {
+                rawValue = rawValue.map(item => typeof item === 'string' ? item.toLowerCase().trim() : item);
+            } else if (typeof rawValue === 'string') {
+                rawValue = rawValue.toLowerCase().trim();
+            }
         }
-
         finalOutput[targetPath] = rawValue;
-
 
         // Track Provenance (if enabled in config)
         if (config.include_provenance && internalProfile._metadata && internalProfile._metadata[sourcePath]) {

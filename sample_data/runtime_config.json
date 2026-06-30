@@ -1,5 +1,6 @@
 {
     "fields": [
+      { "path": "primary_phone", "from": "phones[1]", "type": "string" }, 
       { "path": "candidate_id", "type": "string", "required": true },
       { "path": "full_name", "type": "string", "required": true },
       { "path": "emails", "type": "string[]" },
@@ -13,7 +14,7 @@
       { "path": "education", "type": "array" },
       { "path": "overall_confidence", "type": "number" }
     ],
-    "include_provenance":true,
-    "include_confidence":false,
-    "on_missing": "omit"
+    "include_provenance": true,
+    "include_confidence": true,
+    "on_missing": "null"
 }
